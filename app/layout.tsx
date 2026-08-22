@@ -2,23 +2,10 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.grapesandsons.com'),
-  title: 'Grapes & Sons Excavating | Colorado & Wyoming',
-  description: 'Full-service excavation in the Colorado Rockies and southeastern Wyoming.',
-  openGraph: {
-    title: 'Grapes & Sons Excavating',
-    description: 'Full-service excavation in the Colorado Rockies and southeastern Wyoming.',
-    type: 'website',
-    images: [{ url: '/og.png', width: 1792, height: 1024, alt: 'Grapes & Sons Excavating in the Colorado Rockies and southeastern Wyoming' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Grapes & Sons Excavating',
-    description: 'Full-service excavation in the Colorado Rockies and southeastern Wyoming.',
-    images: ['/og.png'],
-  },
+  title: 'AAN Event Management | Where Everything Begins',
+  description: 'Thoughtfully planned weddings, corporate events, private celebrations, and event production by AAN Event Management.',
+  openGraph: { title: 'AAN Event Management', description: 'Where every meaningful moment begins.', type: 'website', images: [{ url: '/aan-event-hero.png', width: 1792, height: 1024, alt: 'AAN Event Management signature crimson celebration' }] },
+  twitter: { card: 'summary_large_image', title: 'AAN Event Management', description: 'Where every meaningful moment begins.', images: ['/aan-event-hero.png'] },
 };
 
-export default function RootLayout({ children }: Readonly<{ children:React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
-}
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body>{children}</body></html>; }
