@@ -63,7 +63,7 @@ const navItems = [
   ['Process', 'approach'],
 ];
 
-const packages = [
+const packages: Array<[string, string, string[]]> = [
   ['Weddings & celebrations', 'For weddings, Mehndi, engagement, birthdays, festivals, and family occasions.', ['Concept and event planning', 'Stage, floral, and venue décor', 'Catering coordination', 'Party props and rentals']],
   ['Corporate & institutional', 'For companies, universities, schools, brands, and media organizations.', ['Corporate functions', 'Exhibitions and university events', 'Product launches', 'Conferences and guest flow']],
   ['Décor, rentals & support', 'For clients who need selected services rather than complete event management.', ['Party props on rent', 'Event décor items', 'Planning consultation', 'On-ground event support']],
