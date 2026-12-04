@@ -112,8 +112,7 @@ export default function Home() {
     const targets = Array.from(document.querySelectorAll<HTMLElement>(
       '.about-copy,.about-image,.services-board-header,.services-card-grid,.portfolio-header,.portfolio-filters,.portfolio-grid,.experience-proof,.packages-header,.package-grid,.custom-quote,.testimonials>header,.testimonial-grid,.process-show>header,.process-track,.contact-copy,.contact form,.footer-callout,.footer-directory',
     ));
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || !('IntersectionObserver' in window)) return;
+    if (!('IntersectionObserver' in window)) return;
 
     targets.forEach(target => target.classList.add('reveal-ready'));
     const observer = new IntersectionObserver(entries => {
