@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 
 function WhatsAppIcon({ className = '' }: { className?: string }) {
   return (
@@ -87,9 +87,26 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [activeSection, setActiveSection] = useState('top');
   const [isScrolled, setIsScrolled] = useState(false);
+  const [ribbonPaused, setRibbonPaused] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+  const photoDialog = useRef<HTMLDialogElement>(null);
+  const photoOpener = useRef<HTMLButtonElement>(null);
   const visiblePortfolio = activeCategory === 'All'
     ? portfolioItems
     : portfolioItems.filter(item => item.categories.includes(activeCategory));
+  const selectedPhoto = photoIndex === null ? null : visiblePortfolio[photoIndex];
+
+  function openPhoto(index: number, opener: HTMLButtonElement) {
+    photoOpener.current = opener;
+    setPhotoIndex(index);
+    photoDialog.current?.showModal();
+  }
+
+  function movePhoto(direction: number) {
+    setPhotoIndex(index => index === null
+      ? null
+      : (index + direction + visiblePortfolio.length) % visiblePortfolio.length);
+  }
 
   useEffect(() => {
     const targets = Array.from(document.querySelectorAll<HTMLElement>(
@@ -177,7 +194,14 @@ export default function Home() {
           <a className="scroll-mark" href="#about" aria-label="Scroll to about AAN"><span /></a>
         </section>
 
-        <div className="event-ribbon" aria-label="AAN event services"><div className="event-ribbon-track">{[0, 1].map(group => <div className="event-ribbon-group" aria-hidden={group === 1} key={group}>{ribbonItems.map(item => <span key={item}>{item}<b>✦</b></span>)}</div>)}</div></div>
+        <div className="event-ribbon">
+          <div className="event-ribbon-window" aria-label="AAN event services">
+            <div className={`event-ribbon-track${ribbonPaused ? ' is-paused' : ''}`}>{[0, 1].map(group => <div className="event-ribbon-group" aria-hidden={group === 1} key={group}>{ribbonItems.map(item => <span key={item}>{item}<b>✦</b></span>)}</div>)}</div>
+          </div>
+          <button className="event-ribbon-toggle" type="button" onClick={() => setRibbonPaused(paused => !paused)}>
+            {ribbonPaused ? 'Play ticker' : 'Pause ticker'}
+          </button>
+        </div>
 
         <section className="about-aan" id="about">
           <div className="about-copy">
@@ -209,11 +233,53 @@ export default function Home() {
           <div className={`portfolio-grid ${activeCategory === 'All' ? 'portfolio-grid-all' : 'portfolio-grid-filtered'}`} aria-live="polite">
             {visiblePortfolio.map((item, index) => <figure className={`portfolio-card-${index + 1}`} key={`${item.title}-${item.src}`}>
               <Image src={item.src} alt={`${item.title}, published by AAN Event Management`} fill loading="lazy" decoding="async" quality={72} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 66vw" />
+              <button className="portfolio-image-trigger" type="button" aria-label={`View photo: ${item.title}`} aria-haspopup="dialog" onClick={event => openPhoto(index, event.currentTarget)}>
+                <span>View photo</span>
+              </button>
               <figcaption><div><span>{item.category}</span><h3>{item.title}</h3></div><a href="https://www.facebook.com/aanrentals/photos" target="_blank" rel="noreferrer" aria-label={`View AAN's published ${item.title} work on Facebook`}>↗</a></figcaption>
               <small>{String(index + 1).padStart(2, '0')}</small>
             </figure>)}
           </div>
         </section>
+
+        <dialog
+          ref={photoDialog}
+          className="portfolio-viewer"
+          aria-label="AAN portfolio photos"
+          onClose={() => {
+            setPhotoIndex(null);
+            photoOpener.current?.focus({ preventScroll: true });
+          }}
+          onClick={event => {
+            if (event.target === event.currentTarget) event.currentTarget.close();
+          }}
+          onKeyDown={event => {
+            if (visiblePortfolio.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+            event.preventDefault();
+            movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
+          }}
+        >
+          <div className="portfolio-viewer-panel">
+            <div className="portfolio-viewer-toolbar">
+              <button type="button" onClick={() => photoDialog.current?.close()}>Close photo</button>
+            </div>
+            {selectedPhoto && photoIndex !== null && <>
+              <div className="portfolio-viewer-image">
+                <Image src={selectedPhoto.src} alt={selectedPhoto.title} fill sizes="(max-width: 720px) 92vw, 960px" />
+              </div>
+              <div className="portfolio-viewer-details">
+                <div aria-live="polite" aria-atomic="true">
+                  <p>{selectedPhoto.category} · {photoIndex + 1} of {visiblePortfolio.length}</p>
+                  <h2>{selectedPhoto.title}</h2>
+                </div>
+                {visiblePortfolio.length > 1 && <div className="portfolio-viewer-navigation" role="group" aria-label="Photo navigation">
+                  <button type="button" onClick={() => movePhoto(-1)}>Previous</button>
+                  <button type="button" onClick={() => movePhoto(1)}>Next</button>
+                </div>}
+              </div>
+            </>}
+          </div>
+        </dialog>
 
         <section className="experience-proof" aria-label="AAN experience">
           <div><strong>500<span>+</span></strong><p>Successful events reported by AAN across celebrations, companies, media, and education.</p></div>
