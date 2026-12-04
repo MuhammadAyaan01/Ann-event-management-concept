@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { FormEvent, useEffect, useRef, useState } from 'react';
+import MobileMenu from './MobileMenu';
 
 function WhatsAppIcon({ className = '' }: { className?: string }) {
   return (
@@ -174,10 +175,8 @@ export default function Home() {
             <a className="nav-logo" href="#top" aria-label="AAN Event Management home"><Image src="/aan-logo.jpg" alt="" width={64} height={64} priority /></a>
             <nav className="desktop-nav" aria-label="Primary navigation">{navItems.map(([label, id]) => <a className={activeSection === id ? 'active' : ''} aria-current={activeSection === id ? 'location' : undefined} href={`#${id}`} key={id}>{label}</a>)}</nav>
             <a className="nav-cta" href="#contact">Plan your event <span>→</span></a>
-            <details className="mobile-nav">
-              <summary aria-label="Open navigation menu"><i /><i /><i /></summary>
-              <nav aria-label="Mobile navigation">{navItems.map(([label, id]) => <a className={activeSection === id ? 'active' : ''} aria-current={activeSection === id ? 'location' : undefined} href={`#${id}`} onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')} key={id}>{label}</a>)}<a className="mobile-nav-cta" href="#contact" onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>Plan your event <span>→</span></a></nav>
-            </details>
+            <MobileMenu links={navItems.map(([label, id]) => ({ label, href: `#${id}` }))}
+              action={{ label: 'Plan your event', href: '#contact' }} breakpoint={1041} />
           </div>
         </header>
 
@@ -314,12 +313,17 @@ export default function Home() {
               <a className="contact-detail-card" href="https://wa.me/923110429199" target="_blank" rel="noreferrer"><span className="detail-icon detail-icon-whatsapp"><WhatsAppIcon /></span><div><small>WhatsApp</small><strong>Message AAN directly</strong></div><i aria-hidden="true">→</i></a>
             </div>
           </div>
-          <form onSubmit={submitInquiry}>
+          <form className="form-controls" onSubmit={submitInquiry}>
             <div className="form-intro"><div><span>Event inquiry</span><h3>Tell us about your occasion</h3></div><b>↘</b></div>
-            <div className="field-pair"><label>Full name *<input name="name" autoComplete="name" placeholder="Your name" required /></label><label>Phone *<input name="phone" type="tel" autoComplete="tel" placeholder="+92 300 0000000" required /></label></div>
-            <div className="field-pair"><label>Email *<input name="email" type="email" autoComplete="email" placeholder="you@email.com" required /></label><label>Event type *<select name="eventType" defaultValue="" required><option value="" disabled>Select type...</option><option>Wedding</option><option>Mehndi</option><option>Birthday event</option><option>Corporate event</option><option>University function</option><option>Product launch</option><option>Media conference</option><option>Sports event</option><option>Event décor</option><option>Event rentals</option><option>Catering</option><option>Consultation call</option></select></label></div>
-            <div className="field-pair"><label>Event city *<input name="city" placeholder="Where will it take place?" required /></label><label>Preferred date *<input name="date" type="date" required /></label></div>
-            <div className="field-pair"><label>Guest count *<select name="guests" defaultValue="" required><option value="" disabled>Select range...</option><option>Under 50</option><option>50–100</option><option>100–250</option><option>250–500</option><option>500+</option></select></label><label>Approximate budget (PKR) *<input name="budget" inputMode="numeric" placeholder="Your working budget" required /></label></div>
+            <div className="field-pair"><label>Full name *<input name="name" autoComplete="name" enterKeyHint="next" placeholder="Your name" required /></label><label>Phone *<input name="phone" type="tel" autoComplete="tel" enterKeyHint="next" placeholder="+92 300 0000000" required /></label></div>
+            <div className="field-pair"><label>Email *<input name="email" type="email" autoComplete="email" enterKeyHint="next" placeholder="you@email.com" required /></label><label>Event type *<select name="eventType" defaultValue="" required>
+              <option value="" disabled>Select an event type</option>
+              <optgroup label="Celebrations"><option>Wedding</option><option>Mehndi</option><option>Birthday event</option></optgroup>
+              <optgroup label="Organizations"><option>Corporate event</option><option>University function</option><option>Product launch</option><option>Media conference</option><option>Sports event</option></optgroup>
+              <optgroup label="Services"><option>Event décor</option><option>Event rentals</option><option>Catering</option><option>Consultation call</option></optgroup>
+            </select></label></div>
+            <div className="field-pair"><label>Event city *<input name="city" autoComplete="address-level2" enterKeyHint="next" placeholder="Where will it take place?" required /></label><label>Preferred date *<input name="date" type="date" required /></label></div>
+            <div className="field-pair"><label>Guest count *<select name="guests" defaultValue="" required><option value="" disabled>Select a guest range</option><option>Under 50</option><option>50–100</option><option>100–250</option><option>250–500</option><option>500+</option></select></label><label>Approximate budget (PKR) *<input name="budget" inputMode="numeric" enterKeyHint="next" placeholder="Your working budget" required /></label></div>
             <label>Your vision<textarea name="vision" rows={4} placeholder="Share the atmosphere, priorities, or ideas you have in mind..." required /></label>
             <button type="submit"><span>Submit enquiry</span><b>→</b></button>
             <p className="form-status" role="status" aria-live="polite">{status}</p>
