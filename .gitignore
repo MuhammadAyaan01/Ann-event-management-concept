@@ -37,3 +37,6 @@ next-env.d.ts
 /outputs/
 /work/
 /.sites/
+/.open-next/
+.dev.vars*
+/*.tsbuildinfo
